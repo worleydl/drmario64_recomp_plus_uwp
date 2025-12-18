@@ -138,7 +138,7 @@ static void show_controller_assignment_prompt_locked() {
     recompui::open_notification(
         "Assign Controllers",
         "Player " + std::to_string(player_num) + ": Press any button on the controller you want to use.\n\n"
-        "Press Esc to skip and keep the current ordering."
+        "Press Esc/Back to skip and keep the current ordering."
     );
     // Show N icons where N == current player index (1-based).
     recompui::set_prompt_progress(ControllerAssignState.next_player + 1, ControllerAssignState.total_player_count);
@@ -324,7 +324,10 @@ bool sdl_event_filter(void* userdata, SDL_Event* event) {
         break;
     case SDL_EventType::SDL_CONTROLLERBUTTONDOWN:
         if (recomp::is_controller_assignment_active()) {
-            (void)try_handle_controller_assignment(event->cbutton.which);
+            if (event->cbutton.button != SDL_CONTROLLER_BUTTON_B)
+                (void)try_handle_controller_assignment(event->cbutton.which);
+            else
+                recomp::cancel_controller_assignment();
             break;
         }
         if (scanning_device != recomp::InputDevice::COUNT) {

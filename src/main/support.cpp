@@ -3,6 +3,10 @@
 #include "nfd.h"
 #include "RmlUi/Core.h"
 
+#ifdef _UWP
+extern "C" __declspec(dllimport) void uwp_PickAFile(char* path);
+#endif
+
 namespace zelda64 {
     namespace {
         struct NfdScope {
@@ -46,6 +50,7 @@ namespace zelda64 {
 
     // MARK: - Internal Helpers
     void perform_file_dialog_operation(const std::function<void(bool, const std::filesystem::path&)>& callback) {
+#ifndef _UWP
         NfdScope nfd;
         if (!nfd.initialized) {
             callback(false, {});
@@ -65,6 +70,16 @@ namespace zelda64 {
         else if (result == NFD_ERROR) {
             show_nfd_error_message("File Dialog Error");
         }
+#else
+        char buffer[256];
+        std::filesystem::path path;
+        uwp_PickAFile(buffer);
+        bool success = strlen(buffer) > 0;
+
+        if (success) {
+            path = std::filesystem::path(buffer);
+        }
+#endif
 
         callback(success, path);
     }

@@ -19,6 +19,12 @@ endif()
 # Opt out of constexpr mutex constructor on windows to prevent vcredist issues
 if (WIN32)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR")
+
+    option(UWP_BUILD "Only build static libs, launch via external cmake project." OFF)
+
+    if (UWP_BUILD)
+        add_compile_definitions(_UWP)
+    endif()
 endif()
 
 if (APPLE)
@@ -147,7 +153,11 @@ add_custom_command(OUTPUT
 )
 
 # Main executable
-add_executable(drmario64_recomp)
+if (NOT UWP_BUILD)
+    add_executable(drmario64_recomp)
+else()
+    add_library(drmario64_recomp STATIC)
+endif()
 
 set (SOURCES
     ${CMAKE_SOURCE_DIR}/src/main/main.cpp
@@ -301,6 +311,7 @@ if (WIN32)
             LINK_FLAGS_MINSIZEREL "/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup"
     )
 
+    if(NOT UWP_BUILD)
     # clang-cl + CMake uses a preprocessing wrapper for .rc files that can be brittle with long command lines.
     # Build the .res explicitly with `rc.exe` instead.
     set(WINDOWS_RC "${CMAKE_RC_COMPILER}")
@@ -327,6 +338,7 @@ if (WIN32)
     set_source_files_properties("${APP_ICON_RES}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
     target_sources(drmario64_recomp PRIVATE "${APP_ICON_RES}")
     target_link_libraries(drmario64_recomp PRIVATE SDL2)
+    endif()
 endif()
 
 if (APPLE)

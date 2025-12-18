@@ -80,9 +80,14 @@ public:
         );
         recompui::register_event(listener, "start_game",
             [](const std::string& param, Rml::Event& event) {
+// HACK [UWP]: This likely limits to 1 controller for now but current code blows up due to threading violation
+#ifndef _UWP
                 recomp::scan_controllers();
                 recomp::refresh_controller_options();
                 const int detected = (int)recomp::get_controller_options().size();
+#else
+                const int detected = 1;
+#endif
 
                 auto start = []() {
                     zelda64::save_config();
